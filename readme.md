@@ -1,7 +1,5 @@
 # icore
 
-[Project homepage](https://woodger.org/icore)
-
 [![npm version](https://img.shields.io/npm/v/icore.svg)](https://www.npmjs.com/package/icore)
 [![node](https://img.shields.io/node/v/icore.svg)](https://www.npmjs.com/package/icore)
 [![types](https://img.shields.io/npm/types/icore.svg)](https://www.npmjs.com/package/icore)

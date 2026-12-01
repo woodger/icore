@@ -69,10 +69,9 @@ Version boundaries from `1.0.12` through `1.0.19` were checked against npm `gitH
 
 ## [2.2.1] - 2026-08-01
 
-### Added
+### Changed
 
-- Added initial Russian localization for the README, examples index, production terminal lifecycle, option schemas, and practical CLI patterns.
-- Added matching Simplified Chinese localization for the same documentation route.
+- Updated the project documentation.
 
 ## [2.2.0] - 2026-07-30
 

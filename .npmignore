@@ -1,7 +1,5 @@
 docs/examples/
 docs/policy/
-docs/ru/
-docs/zh/
 src/
 package-lock.json
 tsconfig.json
