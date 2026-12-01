@@ -1,6 +1,6 @@
 # icore
 
-English | [Русский](https://github.com/woodger/icore/blob/main/docs/ru/readme.md) | [简体中文](https://github.com/woodger/icore/blob/main/docs/zh/readme.md)
+[Project homepage](https://woodger.org/icore)
 
 [![npm version](https://img.shields.io/npm/v/icore.svg)](https://www.npmjs.com/package/icore)
 [![node](https://img.shields.io/node/v/icore.svg)](https://www.npmjs.com/package/icore)
@@ -21,7 +21,7 @@ npm install icore
 
 ## Quick Start
 
-Create commands, collect them in a [command registry](docs/examples/command-resolution.md#create-a-commands-object-from-existing-definitions), and pass the registry to `createTerminalApp()`:
+Create commands, collect them in a [command registry](https://woodger.org/icore/reference/command-resolution#собрать-объект-из-готовых-определений), and pass the registry to `createTerminalApp()`:
 
 ```ts
 import { createCommand, createTerminalApp } from 'icore';
@@ -78,12 +78,12 @@ The `options` object describes arguments accepted after `hello`. The `handle` fu
 | What the application needs | Start with | Example |
 | --- | --- | --- |
 | Run a command immediately | `app.run(...)` | [Quick Start](#quick-start) |
-| Handle global flags or create and close resources | `app.prepare(...)` and `app.commands.run(...)` | [Set Up Command Execution And Cleanup](docs/examples/terminal-app.md) |
-| Define commands and their options | `createCommand()`, `createCommand.withTypes()`, or `createCommands()` | [Define Command Options](docs/examples/option-schemas.md) |
-| Prepare a command before creating application services | `commands.prepare()` and `commands.run()` | [Prepare And Run Commands Yourself](docs/examples/custom-command-flow.md) |
-| Format JSON, table, and CSV with shared fields or separate data | `createPresentation()` for shared fields; `renderJson()`, `renderTextTable()`, or `renderCsv()` for separate data | [Format And Write Output](docs/examples/presentation-output.md) |
-| Write directly to standard output or standard error | `createOutput()` | [Write Output](docs/examples/output-writers.md) |
-| Parse arguments or resolve a command directly | `parseArgv()`, `resolveCommand()`, and related exports | [Direct APIs](docs/examples/readme.md#direct-apis) |
+| Handle global flags or create and close resources | `app.prepare(...)` and `app.commands.run(...)` | [Set Up Command Execution And Cleanup](https://woodger.org/icore/examples/terminal-app) |
+| Define commands and their options | `createCommand()`, `createCommand.withTypes()`, or `createCommands()` | [Define Command Options](https://woodger.org/icore/reference/option-schemas) |
+| Prepare a command before creating application services | `commands.prepare()` and `commands.run()` | [Prepare And Run Commands Yourself](https://woodger.org/icore/examples/custom-command-flow) |
+| Format JSON, table, and CSV with shared fields or separate data | `createPresentation()` for shared fields; `renderJson()`, `renderTextTable()`, or `renderCsv()` for separate data | [Format And Write Output](https://woodger.org/icore/examples/presentation-output) |
+| Write directly to standard output or standard error | `createOutput()` | [Write Output](https://woodger.org/icore/reference/output-writers) |
+| Parse arguments or resolve a command directly | `parseArgv()`, `resolveCommand()`, and related exports | [Direct APIs](https://woodger.org/icore/reference) |
 
 ## Errors
 
@@ -91,8 +91,10 @@ The `options` object describes arguments accepted after `hello`. The `handle` fu
 
 ## Examples
 
-[All examples](docs/examples/readme.md) are grouped by task.
+[All examples](https://woodger.org/icore/examples) are grouped by task.
 
 Release history is in [CHANGELOG.md](CHANGELOG.md). Design decisions are in [docs/roadmap.md](docs/roadmap.md).
+
+See the [development policies](https://woodger.org/development) for contributor guidelines.
 
 Licensed under the [MIT License](LICENSE).
