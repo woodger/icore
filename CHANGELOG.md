@@ -10,8 +10,12 @@ Version boundaries from `1.0.12` through `1.0.19` were checked against npm `gitH
 
 ## [Unreleased]
 
+## [3.0.2] - 2026-12-02
+
 ### Changed
 
+- Moved the bundled CLI examples to the project website and linked the README to the command reference and development policies.
+- Documented how to narrow a prepared command when handlers in the same registry require different context types.
 - Updated the development toolchain to `@types/node` 26.6.11, Oxlint 1.96.0, and `oxlint-tsgolint` 7.0.2009.
 
 ### Fixed
@@ -438,6 +442,7 @@ Version boundaries from `1.0.12` through `1.0.19` were checked against npm `gitH
 - Detailed changelog entries were not maintained for these releases.
 
 [Unreleased]: https://github.com/woodger/icore/commits/develop
+[3.0.2]: https://www.npmjs.com/package/icore/v/3.0.2
 [3.0.1]: https://www.npmjs.com/package/icore/v/3.0.1
 [3.0.0]: https://www.npmjs.com/package/icore/v/3.0.0
 [2.2.4]: https://www.npmjs.com/package/icore/v/2.2.4
