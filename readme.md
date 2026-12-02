@@ -83,6 +83,8 @@ The `options` object describes arguments accepted after `hello`. The `handle` fu
 | Write directly to standard output or standard error | `createOutput()` | [Write Output](https://woodger.org/icore/reference/output-writers) |
 | Parse arguments or resolve a command directly | `parseArgv()`, `resolveCommand()`, and related exports | [Direct APIs](https://woodger.org/icore/reference) |
 
+`app.run(args, context)` passes the application's context to the selected handler. When commands in a registry require different context types, TypeScript checks `context` against their union independently of `args`. For example, if `users` requires `userId` and `projects` requires `projectId`, `app.run(['users'], { projectId: 'p42' })` can compile. To check the pairing, first get the selected command with `const prepared = await app.prepare(args)`. Inside `if (isPreparedCommandName(prepared, 'users'))`, `app.runPrepared(prepared, context)` requires the `users` context.
+
 ## Errors
 
 `IcoreError` describes invalid command lines and invalid command definitions. Use `isIcoreError(...)` to inspect one and `isUsageError(...)` to identify errors caused by user input. For application-specific input rules, throw `CliUsageError`. The current error types and codes are defined in [the error source files](https://github.com/woodger/icore/tree/main/src/errors).
