@@ -14,6 +14,10 @@ Version boundaries from `1.0.12` through `1.0.19` were checked against npm `gitH
 
 - Updated the development toolchain to `@types/node` 26.6.11, Oxlint 1.96.0, and `oxlint-tsgolint` 7.0.2009.
 
+### Fixed
+
+- Fixed non-strict command resolution when a leading flag caused a positional argument to be mistaken for another command.
+
 ## [3.0.1] - 2026-10-22
 
 ### Added

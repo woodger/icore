@@ -645,6 +645,73 @@ describe('command registry', () => {
     assert.strictEqual(resolved.matchedPath, command.aliases?.[0]);
   });
 
+  test('resolves a leading flag when a positional names another command', async () => {
+    const help = defineCommand({
+      path: ['help'],
+      options: { verbose: { type: 'boolean' } },
+      allowExtraPositionals: true,
+      handle({ options, positionals }) {
+        return { verbose: options.verbose, positionals };
+      }
+    });
+    const status = defineCommand({
+      path: ['status'],
+      aliases: [['system', 'status']],
+      options: {},
+      handle() {}
+    });
+
+    for (const definitions of [[help, status], [status, help]] as const) {
+      const commands = createCommands(definitions);
+
+      for (const target of [['status'], ['system', 'status']]) {
+        const args = ['--verbose', 'help', ...target];
+
+        assert.strictEqual(commands.resolveFromArgs(args).command, help);
+        assert.deepStrictEqual(await commands.runFromArgs(args, undefined), {
+          verbose: true,
+          positionals: target
+        });
+      }
+    }
+  });
+
+  test('keeps a raw command match for reporting an unknown leading option', async () => {
+    const status = defineCommand({ path: ['status'], options: {}, handle() {} });
+    const commands = createCommands([status]);
+    const args = ['--config', 'local', 'status'];
+
+    assert.strictEqual(commands.resolveFromArgs(args).command, status);
+    await assert.rejects(commands.prepare(args), (error) => {
+      assert.ok(IcoreError.is(error, 'UNEXPECTED_ARGUMENT'));
+      assert.strictEqual(error.details.argument, '--config');
+
+      return true;
+    });
+  });
+
+  test('keeps the longest path when command schemas produce the same positionals', async () => {
+    const jobs = defineCommand({
+      path: ['jobs'],
+      options: { config: { type: 'string' } },
+      allowExtraPositionals: true,
+      handle() {}
+    });
+    const list = defineCommand({
+      path: ['jobs', 'list'],
+      options: { label: { type: 'string' } },
+      handle() {}
+    });
+    const commands = createCommands([jobs, list]);
+
+    for (const suffix of [[], ['--label', '--label']]) {
+      const args = ['jobs', '--config', 'local', 'list', ...suffix];
+
+      assert.strictEqual(commands.resolveFromArgs(args).command, list);
+      await assert.rejects(commands.prepare(args), /Unexpected argument '--config'/);
+    }
+  });
+
   test('resolves raw arguments after a parsing failure in another command schema', () => {
     const other = defineCommand({
       path: ['other'],

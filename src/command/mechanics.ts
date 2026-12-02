@@ -11,7 +11,7 @@
  * domain behavior, SDK calls, or output formatting.
  */
 
-import { parseArgv, type ParsedArgv } from '../argv/parser';
+import { parseArgv, parseArgvForCommandResolution, type ParsedArgv } from '../argv/parser';
 import { IcoreError, isIcoreError, type AnyIcoreError } from '../errors/icore-error';
 import { parseOptionsDetailed } from '../options/parser';
 import type {
@@ -334,6 +334,13 @@ type AnyCommandRoute = {
   matchedPath: CommandPath;
 };
 
+type ParsedCommandArgs = ReturnType<typeof parseArgvForCommandResolution> | AnyIcoreError;
+
+type ResolvedCommandArgs<TCommand extends AnyCommandDefinition> = {
+  resolved: ResolvedCommand<TCommand>;
+  argv: ParsedArgv;
+};
+
 /**
  * Result of resolving a command from user positionals.
  */
@@ -582,40 +589,54 @@ function resolveCommandArgs<
 >(
   registry: CommandRegistry<TCommands>,
   args: readonly string[]
-): {
-  resolved: ResolvedCommand<TCommands[number]>;
-  argv: ParsedArgv;
-} {
-  const parsedByCommand = new Map<
-    TCommands[number],
-    ParsedArgv | AnyIcoreError
-  >();
+): ResolvedCommandArgs<TCommands[number]> {
+  const parsedByCommand = new Map<TCommands[number], ParsedCommandArgs>();
+  let fallback: ResolvedCommandArgs<TCommands[number]> | undefined;
   let parsingFailure: AnyIcoreError | undefined;
 
   for (const route of commandRoutes(registry)) {
-    const argv = parseCommandArgs(
+    const parsed = parseCommandArgs(
       route.command,
       args,
       parsedByCommand
     );
 
-    if (isIcoreError(argv)) {
-      if (commandPathMatchesArgs(route.matchedPath, args)) {
-        throw argv;
+    if (isIcoreError(parsed)) {
+      if (fallback === undefined && commandPathMatchesArgs(route.matchedPath, args)) {
+        throw parsed;
       }
 
-      parsingFailure ??= argv;
+      parsingFailure ??= parsed;
       continue;
     }
 
+    const { argv, positionalsBeforeUnknownOptionValue } = parsed;
     const resolved = resolveCommandRoute(route, argv.positionals);
 
-    if (resolved !== undefined) {
-      return {
-        resolved,
-        argv
-      };
+    if (resolved === undefined) {
+      continue;
     }
+
+    const match = { resolved, argv };
+
+    if (route.matchedPath.length > positionalsBeforeUnknownOptionValue) {
+      // An unknown option may have consumed a command word. Keep the match for
+      // raw lookup and diagnostics if no other schema accounts for the path.
+      fallback ??= match;
+      continue;
+    }
+
+    // Keep the longer path when both schemas see the same command words.
+    if (
+      fallback === undefined
+      || !commandPathMatchesArgs(fallback.resolved.matchedPath, argv.positionals)
+    ) {
+      return match;
+    }
+  }
+
+  if (fallback !== undefined) {
+    return fallback;
   }
 
   if (parsingFailure !== undefined) {
@@ -864,8 +885,8 @@ function commandRoutes<
 function parseCommandArgs<TCommand extends AnyCommandDefinition>(
   command: TCommand,
   args: readonly string[],
-  parsedByCommand: Map<TCommand, ParsedArgv | AnyIcoreError>
-): ParsedArgv | AnyIcoreError {
+  parsedByCommand: Map<TCommand, ParsedCommandArgs>
+): ParsedCommandArgs {
   // Canonical and alias routes share one definition, so route matching must
   // not parse the same argv again for every accepted path.
   const cached = parsedByCommand.get(command);
@@ -875,11 +896,11 @@ function parseCommandArgs<TCommand extends AnyCommandDefinition>(
   }
 
   try {
-    const argv = parseArgv(args, command.options);
+    const parsed = parseArgvForCommandResolution(args, command.options);
 
-    parsedByCommand.set(command, argv);
+    parsedByCommand.set(command, parsed);
 
-    return argv;
+    return parsed;
   }
   catch (error) {
     if (!isIcoreError(error) || error.category !== 'usage') {

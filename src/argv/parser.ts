@@ -41,9 +41,21 @@ export function parseArgv(
   args: readonly string[],
   schema?: OptionsSchema
 ): ParsedArgv {
+  return parseArgvForCommandResolution(args, schema).argv;
+}
+
+/** Tracks how much of a command path was parsed before an unknown option took a value. */
+export function parseArgvForCommandResolution(
+  args: readonly string[],
+  schema?: OptionsSchema
+): {
+  argv: ParsedArgv;
+  positionalsBeforeUnknownOptionValue: number;
+} {
   const positionals: string[] = [];
   const options = Object.create(null) as Record<string, RawOptionValue>;
   const aliases = buildShortAliasMap(schema);
+  let positionalsBeforeUnknownOptionValue: number | undefined;
   let parseOptions = true;
 
   for (let index = 0; index < args.length; index += 1) {
@@ -150,6 +162,7 @@ export function parseArgv(
     }
 
     if (nextArg !== undefined && !nextArg.startsWith('-')) {
+      positionalsBeforeUnknownOptionValue ??= positionals.length;
       options[name] = nextArg;
       index += 1;
       continue;
@@ -159,8 +172,8 @@ export function parseArgv(
   }
 
   return {
-    positionals,
-    options: { ...options }
+    argv: { positionals, options: { ...options } },
+    positionalsBeforeUnknownOptionValue: positionalsBeforeUnknownOptionValue ?? positionals.length
   };
 }
 
