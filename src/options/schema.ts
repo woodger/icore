@@ -16,7 +16,7 @@ type OptionBase<TType extends string, TValue> = {
   type: TType;
   /** One-letter short alias. */
   alias?: string;
-  /** Requires an explicit value. */
+  /** Requires the option to be supplied unless a default is defined. */
   required?: boolean;
   default?: TValue;
 };
